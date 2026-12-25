@@ -144,16 +144,20 @@ occurred when the user deliberately pressed Options to exit after the initial
 test. Version `01.04` adds a bounded wait for the final submitted flip before
 unregistering buffers and records wait failures explicitly. It also advances
 the tracked flip argument only after `sceVideoOutSubmitFlip` succeeds. The
-Docker build and package validation passed; this cleanup change still needs a
-console test. PKG SHA-256:
+Docker build and package validation passed. Version `01.05` tested this cleanup
+path on-console: the final-flip wait completed, but unregister still returned
+`0x80290009` (`RESOURCE_BUSY`). The app logged its exit and closed; VideoOut
+buffer cleanup is not yet clean. PKG SHA-256:
 `91bdac2552c28dec05f5383d1644b96cc09595a4e39182acf6a96f9ac94d9f51`;
 eboot SHA-256:
 `4c9f8f6d73b4f6231b5c5fee02d1a680fca5a8d49cf10d0db8885b6bae0e42fe`.
 
 Version `01.05` adds only the explicit startup marker for correlating a fresh
 Klog capture; it is not a network fix. The local build and PKG validation
-passed. Console test is pending; the expected fresh-run marker is
-`diagnostics app starting (build 01.05)`. PKG SHA-256:
+passed. The console Klog capture matched `diagnostics app starting (build
+01.05)`, `VideoOut ready: 1280x720`, and controller button events, confirming
+the log path and app startup. Pressing Options logged the expected app exit,
+but buffer unregistration still failed as noted above. PKG SHA-256:
 `b97d9054b3723e67482aaa024248e376f311d6d03afb8a5ad95b940772687d50`;
 eboot SHA-256:
 `d6567cefb5fd80f14e4ad018ecc68bccd6d1ff3133e26041b9565d34ee150ae1`.
