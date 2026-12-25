@@ -233,8 +233,32 @@ bool openDisplay() {
     return true;
 }
 
+bool waitForPendingFlip(const char *operation) {
+    if (!g_display.flips)
+        return true;
+
+    for (int attempt = 0; attempt < 120; ++attempt) {
+        OrbisVideoOutFlipStatus status = {};
+        const int statusResult = sceVideoOutGetFlipStatus(g_display.handle, &status);
+        if (statusResult < 0) {
+            logMessage("sceVideoOutGetFlipStatus failed before %s: 0x%08x",
+                       operation, static_cast<unsigned>(statusResult));
+            return false;
+        }
+        if (status.flipArg >= g_display.flips)
+            return true;
+        usleep(500);
+    }
+
+    logMessage("timed out waiting for VideoOut flip before %s (submitted=%lld)",
+               operation, static_cast<long long>(g_display.flips));
+    return false;
+}
+
 void closeDisplay() {
     if (g_display.registered) {
+        if (!waitForPendingFlip("buffer unregister"))
+            logMessage("attempting buffer unregister after pending flip wait failed");
         const int result = sceVideoOutUnregisterBuffers(g_display.handle, 0);
         if (result < 0)
             logMessage("sceVideoOutUnregisterBuffers failed: 0x%08x", static_cast<unsigned>(result));
@@ -267,37 +291,20 @@ void closeDisplay() {
 }
 
 bool submitFrame() {
-    if (g_display.flips) {
-        bool completed = false;
-        for (int attempt = 0; attempt < 120; ++attempt) {
-            OrbisVideoOutFlipStatus status = {};
-            const int statusResult = sceVideoOutGetFlipStatus(g_display.handle, &status);
-            if (statusResult < 0) {
-                logMessage("sceVideoOutGetFlipStatus failed: 0x%08x",
-                           static_cast<unsigned>(statusResult));
-                return false;
-            }
-            if (status.flipArg >= g_display.flips) {
-                completed = true;
-                break;
-            }
-            usleep(500);
-        }
-        if (!completed) {
-            logMessage("timed out waiting for previous VideoOut flip");
-            return false;
-        }
-    }
+    if (!waitForPendingFlip("next frame submission"))
+        return false;
 
     const size_t frameBytes =
         static_cast<size_t>(g_display.width) * g_display.height * sizeof(uint32_t);
     memcpy(g_display.buffers[g_display.currentBuffer], g_canvas, frameBytes);
     __builtin_ia32_sfence();
-    const int result = sceVideoOutSubmitFlip(g_display.handle, g_display.currentBuffer, 1, ++g_display.flips);
+    const int64_t flipArg = g_display.flips + 1;
+    const int result = sceVideoOutSubmitFlip(g_display.handle, g_display.currentBuffer, 1, flipArg);
     if (result < 0) {
         logMessage("sceVideoOutSubmitFlip failed: 0x%08x", static_cast<unsigned>(result));
         return false;
     }
+    g_display.flips = flipArg;
     if (g_display.flips == 1) {
         const int splashResult = sceSystemServiceHideSplashScreen();
         if (splashResult < 0)

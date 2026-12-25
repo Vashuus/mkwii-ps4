@@ -29,7 +29,7 @@ cd "${work_dir}/root"
 
 "${pkgtool}" sfo_new sce_sys/param.sfo
 "${pkgtool}" sfo_setentry sce_sys/param.sfo APP_TYPE --type Integer --maxsize 4 --value 1
-"${pkgtool}" sfo_setentry sce_sys/param.sfo APP_VER --type Utf8 --maxsize 8 --value 01.03
+"${pkgtool}" sfo_setentry sce_sys/param.sfo APP_VER --type Utf8 --maxsize 8 --value 01.04
 "${pkgtool}" sfo_setentry sce_sys/param.sfo ATTRIBUTE --type Integer --maxsize 4 --value 0
 "${pkgtool}" sfo_setentry sce_sys/param.sfo CATEGORY --type Utf8 --maxsize 4 --value gd
 "${pkgtool}" sfo_setentry sce_sys/param.sfo CONTENT_ID --type Utf8 --maxsize 48 --value "${content_id}"
@@ -37,7 +37,7 @@ cd "${work_dir}/root"
 "${pkgtool}" sfo_setentry sce_sys/param.sfo SYSTEM_VER --type Integer --maxsize 4 --value 0
 "${pkgtool}" sfo_setentry sce_sys/param.sfo TITLE --type Utf8 --maxsize 128 --value "MK Wii PS4 Diagnostics"
 "${pkgtool}" sfo_setentry sce_sys/param.sfo TITLE_ID --type Utf8 --maxsize 12 --value "${title_id}"
-"${pkgtool}" sfo_setentry sce_sys/param.sfo VERSION --type Utf8 --maxsize 8 --value 01.03
+"${pkgtool}" sfo_setentry sce_sys/param.sfo VERSION --type Utf8 --maxsize 8 --value 01.04
 
 "${toolchain}/bin/linux/create-gp4" \
     -out "${work_dir}/root/diagnostics.gp4" \

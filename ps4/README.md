@@ -134,9 +134,15 @@ eboot SHA-256:
 `b5e56fbca650066bb071070b0f335d83bc0170acd026a77435bc344fdd9fafaf`.
 
 The `sceVideoOutUnregisterBuffers` warning (`0x80290009`, `RESOURCE_BUSY`)
-occurred later, when the user deliberately pressed Options to exit after the
-test report. It was not an unexpected exit during the running test; shutdown
-cleanup still needs follow-up.
+occurred when the user deliberately pressed Options to exit after the initial
+test. Version `01.04` adds a bounded wait for the final submitted flip before
+unregistering buffers and records wait failures explicitly. It also advances
+the tracked flip argument only after `sceVideoOutSubmitFlip` succeeds. The
+Docker build and package validation passed; this cleanup change still needs a
+console test. PKG SHA-256:
+`91bdac2552c28dec05f5383d1644b96cc09595a4e39182acf6a96f9ac94d9f51`;
+eboot SHA-256:
+`4c9f8f6d73b4f6231b5c5fee02d1a680fca5a8d49cf10d0db8885b6bae0e42fe`.
 
 The console is reported as a PS4 Slim CUH-20xxA family; the exact suffix is
 unknown. Firmware was read from the console as 14.040.001. GoldHEN
