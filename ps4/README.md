@@ -58,6 +58,12 @@ arbitrary GoldHEN/system Klog entries; those remain available from the host.
 Application messages use the `[mkwii-ps4-diagnostics]` prefix for filtering
 Klog, and button presses are logged by name.
 
+The app does not open a network connection to the desktop. It writes
+diagnostics to `stderr`; the host reads them through the console's separate
+Klog service. Version `01.05` adds a unique startup marker so a fresh launch
+can be distinguished from buffered messages left by earlier runs. It does not
+change network behavior.
+
 Build the diagnostics eboot and a separate fake/homebrew PKG with:
 
 ```sh
@@ -143,6 +149,14 @@ console test. PKG SHA-256:
 `91bdac2552c28dec05f5383d1644b96cc09595a4e39182acf6a96f9ac94d9f51`;
 eboot SHA-256:
 `4c9f8f6d73b4f6231b5c5fee02d1a680fca5a8d49cf10d0db8885b6bae0e42fe`.
+
+Version `01.05` adds only the explicit startup marker for correlating a fresh
+Klog capture; it is not a network fix. The local build and PKG validation
+passed. Console test is pending; the expected fresh-run marker is
+`diagnostics app starting (build 01.05)`. PKG SHA-256:
+`b97d9054b3723e67482aaa024248e376f311d6d03afb8a5ad95b940772687d50`;
+eboot SHA-256:
+`d6567cefb5fd80f14e4ad018ecc68bccd6d1ff3133e26041b9565d34ee150ae1`.
 
 The console is reported as a PS4 Slim CUH-20xxA family; the exact suffix is
 unknown. Firmware was read from the console as 14.040.001. GoldHEN

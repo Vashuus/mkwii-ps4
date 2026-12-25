@@ -699,7 +699,7 @@ void openAudioOut() {
 } // namespace
 
 int main() {
-    logMessage("diagnostics app starting");
+    logMessage("diagnostics app starting (build 01.05)");
 
     const int userServiceResult = sceUserServiceInitialize(nullptr);
     const int initialUserResult = sceUserServiceGetInitialUser(&g_user);
