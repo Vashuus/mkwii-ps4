@@ -78,8 +78,8 @@ the starting point for the PlayStation 4 port. The PS5 implementation remains
 a reference; a separate PS4 bring-up scaffold in [ps4/](ps4/) uses a pinned
 OpenOrbis/ps4-kit toolchain in Docker, not a host-installed toolchain. The
 diagnostic app builds and has been launched on the reported PS4 test console,
-confirming framebuffer output and controller input. AudioOut still fails to
-open, and no PS4 game build or playable port has been verified.
+confirming framebuffer output, controller input, and AudioOut tone output.
+No PS4 game build or playable port has been verified.
 
 > Curious about the story behind this project? Read [Vashuus Notes](vashuus.md).
 

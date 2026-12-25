@@ -104,10 +104,15 @@ path, but not the diagnostics app's AudioOut handle, since it failed before
 submitting any samples. Public PS4 source references commonly open the shared
 MAIN port with `ORBIS_USER_SERVICE_USER_ID_SYSTEM` (`0xFF`); a public
 implementation also labels `0x809b0001` as a device-service invalid-user
-error. These are clues, not authoritative Sony documentation. The next
-diagnostic build tries SYSTEM and then the initial user from
-`sceUserServiceGetInitialUser`, with mono and stereo for each, and logs every
-result.
+error. These are clues, not authoritative Sony documentation.
+
+Version `01.03` console test: `sceAudioOutOpen` with SYSTEM user 255 and mono
+returned handle `0x20000007`; the app then completed both test tones without
+an `sceAudioOutOutput` error. The user reported hearing the tones but feeling
+they sounded alike. They are 440 Hz and 880 Hz, an octave apart (the same note
+class at different octaves). The initial-user attempts were skipped because
+the SYSTEM attempt succeeded. This strongly suggests the MAIN port needs the
+system user on this setup, though it does not establish a universal API rule.
 
 Version `01.02` built successfully, and its PKG passed validation and
 extraction checks. PKG SHA-256:
@@ -116,8 +121,8 @@ eboot SHA-256:
 `838015b7af6897171efd045011a04f84db3494595e59806ddddcbbe7b201ca7a`.
 
 Version `01.03` tests the MAIN-port user-ID hypothesis. The local Docker build
-completed and its PKG passed validation and extraction checks; it has not yet
-been tested on-console. PKG SHA-256:
+completed and its PKG passed validation and extraction checks. The console
+test result is recorded above. PKG SHA-256:
 `425eef3417f1af671f82279c26997559e81ea55e6d84c7bf075a2b5ffd1c723d`;
 eboot SHA-256:
 `dd1cddd58ef73cb08ebfbcee03510926ab7623d04801d09b243c2f970b252c1b`.
@@ -150,10 +155,12 @@ the mono AudioOut open call matched the pinned ps4-kit example but failed on
 the console with `0x809b0001`; the `01.01` stereo retry failed identically.
 The `01.02` build was confirmed running on-console, but opening AudioOut after
 the first frame still fails in both formats. System-state lookup succeeds and
-reports loudness `-70.00`, whose interpretation remains unverified. No samples
-have reached `sceAudioOutOutput`. The shutdown warning is recorded separately.
-This script only creates local artifacts; it does not deploy anything to the
-console, build Mesa/RADV, or install any tools on the host.
+reports loudness `-70.00`, whose interpretation remains unverified. Version
+`01.03` opened the MAIN port with SYSTEM user and emitted both tones. The user's
+report that they sounded alike is consistent with the chosen octave interval.
+The shutdown warning is recorded separately. This script only creates local
+artifacts; it does not deploy anything to the console, build Mesa/RADV, or
+install any tools on the host.
 
 ## Planned layout
 
