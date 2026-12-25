@@ -477,7 +477,7 @@ void drawFrame() {
                  static_cast<unsigned>(g_audio));
         drawText(font_small, 36, 232, 0xe0e8f0, "Pulsa X para oir dos tonos cortos: 440 Hz y 880 Hz.");
         drawText(font_small, 36, 270, 0x91a4bc,
-                 "48 kHz; mono, o stereo si mono falla. Nivel digital bajo (8%%).");
+                 "48 kHz; SYSTEM/usuario inicial, mono/estereo. Nivel bajo (8%%).");
         drawText(font_small, 36, 310, 0xe0e8f0, "AudioOut init rc: 0x%08x",
                  static_cast<unsigned>(g_audioInitResult));
         if (g_audioSystemStateResult >= 0)
@@ -662,15 +662,26 @@ void openAudioOut() {
         logMessage("audio system state rc=0x%08x, loudness=%.2f",
                    static_cast<unsigned>(g_audioSystemStateResult), g_audioSystemState.loudness);
 
-    const int audioUser = g_user >= 0 ? g_user : 0xff;
-    g_audio = sceAudioOutOpen(audioUser, ORBIS_AUDIO_OUT_PORT_TYPE_MAIN, 0,
-                              kAudioGrain, kAudioRate, ORBIS_AUDIO_OUT_PARAM_FORMAT_S16_MONO);
-    if (g_audio < 0) {
-        logMessage("sceAudioOutOpen mono failed: 0x%08x; retrying stereo",
-                   static_cast<unsigned>(g_audio));
-        g_audio = sceAudioOutOpen(audioUser, ORBIS_AUDIO_OUT_PORT_TYPE_MAIN, 0,
-                                  kAudioGrain, kAudioRate, ORBIS_AUDIO_OUT_PARAM_FORMAT_S16_STEREO);
-        g_audioStereo = g_audio >= 0;
+    const int audioUsers[] = {ORBIS_USER_SERVICE_USER_ID_SYSTEM, g_user};
+    for (size_t userIndex = 0; userIndex < sizeof(audioUsers) / sizeof(audioUsers[0]) && g_audio < 0;
+         ++userIndex) {
+        const int user = audioUsers[userIndex];
+        if (user < 0 || (userIndex > 0 && user == audioUsers[0]))
+            continue;
+        const char *userType = user == ORBIS_USER_SERVICE_USER_ID_SYSTEM ? "SYSTEM" : "initial";
+        for (const bool stereo : {false, true}) {
+            const uint32_t format = stereo ? ORBIS_AUDIO_OUT_PARAM_FORMAT_S16_STEREO
+                                           : ORBIS_AUDIO_OUT_PARAM_FORMAT_S16_MONO;
+            g_audio = sceAudioOutOpen(user, ORBIS_AUDIO_OUT_PORT_TYPE_MAIN, 0,
+                                      kAudioGrain, kAudioRate, format);
+            logMessage("sceAudioOutOpen user=%s(%d), format=%s, rc/handle=0x%08x",
+                       userType, user, stereo ? "stereo" : "mono",
+                       static_cast<unsigned>(g_audio));
+            if (g_audio >= 0) {
+                g_audioStereo = stereo;
+                break;
+            }
+        }
     }
     const char *audioFormat = g_audio < 0 ? "unavailable" : (g_audioStereo ? "stereo" : "mono");
     logMessage("audio init=0x%08x, main output format=%s, rc/handle=0x%08x",

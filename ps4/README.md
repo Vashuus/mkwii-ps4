@@ -98,11 +98,29 @@ presses again confirmed that no output handle was available, so the app did
 not submit samples. The value `-70.00` is recorded as reported; its meaning
 and the cause of the open failure have not been established.
 
+The user confirmed that ordinary menu/game audio is audible over Chiaki while
+the PS4 output device is set to TV/AV. This verifies the stream's normal audio
+path, but not the diagnostics app's AudioOut handle, since it failed before
+submitting any samples. Public PS4 source references commonly open the shared
+MAIN port with `ORBIS_USER_SERVICE_USER_ID_SYSTEM` (`0xFF`); a public
+implementation also labels `0x809b0001` as a device-service invalid-user
+error. These are clues, not authoritative Sony documentation. The next
+diagnostic build tries SYSTEM and then the initial user from
+`sceUserServiceGetInitialUser`, with mono and stereo for each, and logs every
+result.
+
 Version `01.02` built successfully, and its PKG passed validation and
 extraction checks. PKG SHA-256:
 `d3b0f02b077ad753f444a96bf1b2c606f093aa4b555bb1dc00c76c8058c67c1f`;
 eboot SHA-256:
 `838015b7af6897171efd045011a04f84db3494595e59806ddddcbbe7b201ca7a`.
+
+Version `01.03` tests the MAIN-port user-ID hypothesis. The local Docker build
+completed and its PKG passed validation and extraction checks; it has not yet
+been tested on-console. PKG SHA-256:
+`425eef3417f1af671f82279c26997559e81ea55e6d84c7bf075a2b5ffd1c723d`;
+eboot SHA-256:
+`dd1cddd58ef73cb08ebfbcee03510926ab7623d04801d09b243c2f970b252c1b`.
 
 The earlier `01.01` local Docker build completed and its PKG passed validation
 and extraction checks. PKG SHA-256:
