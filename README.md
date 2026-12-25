@@ -75,3 +75,5 @@ Mappings follow Mario Kart Wii's GameCube control layout from the [Nintendo Mari
 
 The upstream source code and pinned dependency modifications are included as the starting point for the PlayStation 4 port. Currently researching and adapting the build pipeline, shaders, and runtime layer for PS4 compilation. A clean PS4 build has not been verified yet.
 
+> Curious about the story behind this project? Read [Vashuus Notes](vashuus.md).
+
