@@ -7,6 +7,8 @@ Dependency source trees are fetched at the revisions recorded in `sources.lock.j
 - WiiCompiled: GPL-3.0, with its own `THIRD-PARTY-NOTICES.md` and notices for Aurora and runtime dependencies.
 - SharpProspero: GPL-3.0 and its bundled third-party notices.
 - ps5link-sdk: consult its pinned source license and shader notices.
+- ps4-kit: MIT. The PS4 diagnostics package includes its license notice because
+  the app uses the generated bitmap font from `samples/mic-test/menu_font.h`.
 - LLVM/libc++/libc++abi and the dependencies declared in `ps5/toolchain/`: retain their respective notices in binary distributions.
 
 The game disc data, console runtime library and player saves are not covered by the project's GPL license. No ownership of Nintendo or Sony materials is claimed.

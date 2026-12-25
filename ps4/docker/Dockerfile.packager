@@ -1,0 +1,24 @@
+FROM ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG OPENORBIS_VERSION=v0.5.4
+ARG OPENORBIS_SHA256=3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526
+
+ENV OO_PS4_TOOLCHAIN=/opt/openorbis \
+    DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl libicu66 libssl1.1 tar; \
+    rm -rf /var/lib/apt/lists/*; \
+    mkdir -p "${OO_PS4_TOOLCHAIN}"; \
+    curl -fsSL \
+        "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/${OPENORBIS_VERSION}/toolchain-llvm-18.tar.gz" \
+        -o /tmp/openorbis.tar.gz; \
+    echo "${OPENORBIS_SHA256}  /tmp/openorbis.tar.gz" | sha256sum --check -; \
+    tar -xzf /tmp/openorbis.tar.gz -C "${OO_PS4_TOOLCHAIN}" --strip-components=2 \
+        OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core \
+        OpenOrbis/PS4Toolchain/bin/linux/create-gp4; \
+    rm -f /tmp/openorbis.tar.gz
+
+WORKDIR /workspace

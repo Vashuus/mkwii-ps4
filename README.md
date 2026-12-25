@@ -73,7 +73,13 @@ Mappings follow Mario Kart Wii's GameCube control layout from the [Nintendo Mari
 
 ### Repository status
 
-The upstream source code and pinned dependency modifications are included as the starting point for the PlayStation 4 port. Currently researching and adapting the build pipeline, shaders, and runtime layer for PS4 compilation. A clean PS4 build has not been verified yet.
+The upstream source code and pinned dependency modifications are included as
+the starting point for the PlayStation 4 port. The PS5 implementation remains
+a reference; a separate PS4 bring-up scaffold in [ps4/](ps4/) uses a pinned
+OpenOrbis/ps4-kit toolchain in Docker, not a host-installed toolchain. The
+diagnostic app builds and has been launched on the reported PS4 test console,
+confirming framebuffer output and controller input. AudioOut still fails to
+open, and no PS4 game build or playable port has been verified.
 
 > Curious about the story behind this project? Read [Vashuus Notes](vashuus.md).
 
